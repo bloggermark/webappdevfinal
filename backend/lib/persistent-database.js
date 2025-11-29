@@ -19,6 +19,7 @@ const initialData = {
       id: "eixJM",
     },
   ],
+  subscriptions: [],
 }
 
 // Initialize the database
@@ -27,6 +28,24 @@ let db = await JSONFilePreset("db.json", initialData)
 async function getUsers() {
   await db.read()
   return db.data.users
+}
+
+async function getSubscriptions() {
+  await db.read()
+  return db.data.subscriptions || []
+}
+
+async function addSubscription(email) {
+  await db.read()
+  db.data.subscriptions = db.data.subscriptions || []
+  const subscription = {
+    id: nanoid(6),
+    email,
+    createdAt: new Date().toISOString(),
+  }
+  db.data.subscriptions.push(subscription)
+  await db.write()
+  return subscription
 }
 
 async function addUser(user) {
@@ -52,4 +71,6 @@ export const database = {
   addUser,
   removeUser,
   favoriteUser,
+  getSubscriptions,
+  addSubscription,
 }

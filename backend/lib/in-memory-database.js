@@ -16,6 +16,7 @@ const users = [
     id: "eixJM",
   },
 ]
+const subscriptions = []
 
 async function getUsers() {
   return users
@@ -36,9 +37,25 @@ async function favoriteUser(id) {
   users[index].isFavorite = !users[index].isFavorite
 }
 
+async function getSubscriptions() {
+  return subscriptions
+}
+
+async function addSubscription(email) {
+  const subscription = {
+    id: nanoid(6),
+    email,
+    createdAt: new Date().toISOString(),
+  }
+  subscriptions.push(subscription)
+  return subscription
+}
+
 export const database = {
   getUsers,
   addUser,
   removeUser,
   favoriteUser,
+  getSubscriptions,
+  addSubscription,
 }
