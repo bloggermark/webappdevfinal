@@ -40,3 +40,41 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Responsive layout adjustments */
+@media (max-width: 900px) {
+  #root {
+    padding: 1rem;
+  }
+  .logo {
+    height: 4em;
+    padding: 1rem;
+  }
+  .card {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  #root {
+    padding: 0.75rem;
+  }
+  .logo {
+    height: 3.2em;
+    padding: 0.75rem;
+  }
+  .card {
+    padding: 0.75rem;
+  }
+  /* make sure wide content wraps naturally on very small screens */
+  .card, .read-the-docs {
+    text-align: left;
+  }
+}
+
+@media (min-width: 901px) {
+  /* on larger screens keep content centered but allow nicer spacing */
+  #root {
+    padding: 3rem;
+  }
+}

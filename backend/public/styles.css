@@ -38,9 +38,15 @@ nav ul {
   padding: 0;
   overflow: hidden;
 }
+/* Use flexbox for navigation to make it responsive */
+nav {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
 nav li {
-  float: right;
-  display: block;
+  float: none;
+  display: inline-block;
   padding: 8px;
 }
 nav li a {
@@ -49,4 +55,40 @@ nav li a {
 
 .row {
   padding: 10px 0 10px 0;
+}
+
+/* Container to center content and limit width on large screens */
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  body {
+    padding: 6px;
+  }
+  .app-header {
+    padding: 8px;
+    text-align: center;
+  }
+  nav {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  nav li {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 6px 0;
+  }
+  .user,
+  .signup-form {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 420px) {
+  h2 { font-size: 1rem; }
 }

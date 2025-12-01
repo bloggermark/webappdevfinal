@@ -130,21 +130,97 @@ router.get("/csrf-token", csrfProtection, (req, res) => {
 
 router.post("/api/journal-signup", async (req, res) => {
   const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ message: "Please provide an email address." });
+  }
+
+  // Normalize email for comparison
+  const normalized = String(email).trim().toLowerCase();
+
+  // Check for an existing subscription (case-insensitive)
+  try {
+    const existing = (await database.getSubscriptions()) || [];
+    const found = existing.find((s) => String(s.email).trim().toLowerCase() === normalized);
+    if (found) {
+      // Inform the user they are already subscribed and do not re-save/send
+      return res.status(200).json({ message: "You are already subscribed." });
+    }
+  } catch (err) {
+    console.error("Failed to check existing subscriptions:", err);
+    // If checking fails, continue to attempt to add subscription below
+  }
+
+  // Persist the subscription locally (so it's visible in db.json)
+  try {
+    await database.addSubscription(email);
+  } catch (err) {
+    console.error("Failed to save subscription locally:", err);
+    // proceed to attempt SendGrid send even if local save fails
+  }
+
   const msg = {
     to: email,
-    from: "mostjr@masters.edu", // your verified SendGrid sender email
+    from: "thomaser@masters.edu", // your verified SendGrid sender email
     subject: "Thanks for subscribing!",
     text: "Thank you for signing up for our newsletter!",
     html: "<strong>Thank you for signing up for our newsletter!</strong>",
   };
   try {
     await sgMail.send(msg);
-    res.send({ message: "Subscription successful!" });
+    res.json({ message: "Subscription successful!" });
   } catch (error) {
-    console.error(error);
-    res.send({
-      message: "Error subscribing. Please try again. " + error,
-    });
+    console.error("SendGrid error (journal-signup):", error);
+    // Try to extract friendly message from SendGrid response
+    let userMessage = "Error subscribing. Please try again later.";
+    if (error && error.response && error.response.body) {
+      const body = error.response.body;
+      if (body.errors && Array.isArray(body.errors)) {
+        userMessage = body.errors.map((e) => e.message).join("; ");
+      } else if (body.message) {
+        userMessage = body.message;
+      }
+    } else if (error && error.code === 401) {
+      userMessage = "SendGrid authorization failed. Check your SENDGRID_API_KEY.";
+    }
+    res.status(502).json({ message: userMessage });
+  }
+});
+
+// Return current subscriptions (JSON)
+router.get("/api/subscriptions", async (req, res) => {
+  try {
+    const subs = await database.getSubscriptions();
+    res.json({ subscriptions: subs });
+  } catch (err) {
+    console.error("Error fetching subscriptions:", err);
+    res.status(500).json({ message: "Error fetching subscriptions." });
+  }
+});
+
+// Contact form route (CSRF protected)
+router.post("/api/contact", csrfProtection, async (req, res) => {
+  const { name, email, message } = req.body;
+  if (!name || !email || !message) {
+    return res.status(400).json({ message: "Please provide name, email and message." });
+  }
+
+  const toEmail = process.env.SENDGRID_RECEIVER || "thomaser@masters.edu";
+  const fromEmail = process.env.SENDGRID_SENDER || "no-reply@example.com";
+
+  const msg = {
+    to: toEmail,
+    from: fromEmail,
+    subject: `Website contact from ${name}`,
+    text: `${message}\n\nFrom: ${name} <${email}>`,
+    html: `<p>${message.replace(/\n/g, "<br />")}</p><p>From: <strong>${name}</strong> &lt;${email}&gt;</p>`,
+  };
+
+  try {
+    await sgMail.send(msg);
+    res.status(200).json({ message: "Your message has been sent. Thank you!" });
+  } catch (error) {
+    console.error("SendGrid error:", error);
+    res.status(500).json({ message: "Error sending message. Please try again later." });
   }
 });
 
