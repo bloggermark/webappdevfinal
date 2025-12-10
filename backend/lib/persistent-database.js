@@ -4,35 +4,9 @@ import bcrypt from "bcryptjs"
 
 const initialData = {
   users: [
+
     {
-      _csrf: "sSNAzhZh-csARwTjj10u8ghEOpgqkTZdOW64",
-      fname: "Mark",
-      lname: "Montoya",
-      portrait_img: "fc730c501970ba38832ca14974c76357.jpg",
-      id: "JEbxp",
-      isFavorite: false,
-      email: "mark@example.com",
-      password: "$2a$10$YIjlrJZnpBtP6FKb1l4tCOdAVjbqQWZV6YyWp1nR8Z7hXzL.X.EjW", // hashed "password123"
-      createdAt: new Date().toISOString(),
-      role: "user",
-      isAdmin: false,
-      isOwner: false,
-    },
-    {
-      _csrf: "yglP5OtG-Xar1Ts-VHum9XcINBiw0bKVJTlY",
-      fname: "Lily Jo",
-      lname: "Canine",
-      portrait_img: "7c8792a753fc06f10e3daf68eab0a8be.jpeg",
-      id: "eixJM",
-      email: "lily@example.com",
-      password: "$2a$10$YIjlrJZnpBtP6FKb1l4tCOdAVjbqQWZV6YyWp1nR8Z7hXzL.X.EjW", // hashed "password123"
-      createdAt: new Date().toISOString(),
-      role: "user",
-      isAdmin: false,
-      isOwner: false,
-    },
-    {
-      fname: "Thomas",
+      fname: "Ethan",
       lname: "Thomas",
       portrait_img: null,
       id: "owner1",

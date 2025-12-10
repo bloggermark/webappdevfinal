@@ -205,16 +205,6 @@ function App() {
             </div>
           </div>
 
-          <div className="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
-            <p className="text-gray-700">
-              <strong>Demo Credentials:</strong><br />
-              Email: thomaser@masters.edu (Owner/Admin)<br />
-              Email: e.thomas0523@gmail.com (Admin)<br />
-              Email: mark@example.com (User)<br />
-              Password: password123 (for all)
-            </p>
-          </div>
-
           <hr className="my-6" />
           <Newsletter />
           <Contact />
