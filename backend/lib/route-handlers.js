@@ -8,6 +8,7 @@ import dotenv from "dotenv";
 import { database } from "./persistent-database.js"; // or use "./in-memory-database.js"
 import path from "path";
 import sgMail from "@sendgrid/mail";
+import session from "express-session";
 
 const router = express.Router(); // Create a router
 
@@ -15,13 +16,40 @@ const router = express.Router(); // Create a router
  * Mount Middleware
  */
 
+// Session middleware for authentication
+router.use(
+  session({
+    secret: process.env.SESSION_SECRET || "your-secret-key-change-in-production",
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      sameSite: "lax",
+    },
+  })
+);
+
 // Public files, form data, JSON, CSRF protection, and CORS
 router.use(express.static("public"));
 router.use(express.static("uploads"));
 router.use(bodyParser.urlencoded({ extended: false }));
 router.use(express.json());
 router.use(cookieParser());
-const csrfProtection = csrf({ cookie: true });
+
+// CSRF protection middleware definition - will be applied selectively
+const csrfProtection = csrf({ cookie: false });
+
+// Middleware to pass user to all views
+router.use((req, res, next) => {
+  if (req.session && req.session.user) {
+    res.locals.user = req.session.user;
+  } else {
+    res.locals.user = null;
+  }
+  next();
+});
+
 router.use(
   cors({
     origin: true, // Allows any origin
@@ -35,6 +63,26 @@ const upload = multer({ dest: "uploads/" });
 // configure for handling credentials stored in .env
 dotenv.config();
 sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+/**
+ * Middleware
+ */
+
+// Check if user is authenticated
+const requireAuth = (req, res, next) => {
+  if (!req.session || !req.session.user) {
+    return res.status(401).json({ error: "Unauthorized - Please login" });
+  }
+  next();
+};
+
+// Check if user is admin
+const requireAdmin = (req, res, next) => {
+  if (!req.session || !req.session.user || !req.session.user.isAdmin) {
+    return res.status(403).json({ error: "Forbidden - Admin access required" });
+  }
+  next();
+};
 
 /**
  * Route Definitions
@@ -51,27 +99,314 @@ router.get("/", async (req, res) => {
   }
 });
 
-// Users route
-router.get("/users", async (req, res) => {
+// Users route - ADMIN ONLY
+router.get("/users", csrfProtection, requireAdmin, async (req, res) => {
   try {
     const users = await database.getUsers();
-    res.render("users", { users });
+    res.render("users", { users, csrfToken: req.csrfToken() });
   } catch (error) {
     console.error(error);
     res.status(500).send("Internal Server Error");
   }
 });
 
-// Signup route
-router.get("/signup", csrfProtection, async (req, res) => {
-  const csrfToken = req.csrfToken();
+// Toggle user admin status - Form handler for backend
+router.post("/users/:id/admin", requireAdmin, async (req, res) => {
   try {
-    const users = await database.getUsers();
-    res.render("signup", { csrfToken, users });
+    const userId = req.params.id;
+    const user = await database.getUserById(userId);
+    
+    if (!user) {
+      return res.status(404).send("User not found");
+    }
+    
+    // Toggle admin status (user cannot revoke owner's admin status)
+    const newAdminStatus = !user.isAdmin;
+    await database.setUserAdmin(userId, newAdminStatus, req.session.user.id);
+    
+    res.redirect("/users");
   } catch (error) {
     console.error(error);
     res.status(500).send("Internal Server Error");
   }
+});
+
+// Create new user - Form handler for backend
+router.post("/users/create", csrfProtection, requireAdmin, async (req, res) => {
+  const { fname, lname, email, password, isAdmin } = req.body;
+  const users = await database.getUsers();
+  
+  // Validate required fields
+  if (!fname || !lname || !email || !password) {
+    return res.render("users", {
+      users,
+      error: "All fields are required",
+      csrfToken: req.csrfToken()
+    });
+  }
+  
+  // Validate password length
+  if (password.length < 6) {
+    return res.render("users", {
+      users,
+      error: "Password must be at least 6 characters",
+      csrfToken: req.csrfToken()
+    });
+  }
+  
+  try {
+    const newUser = await database.addUserWithEmail(fname, lname, email, password, null);
+    
+    // Set admin status if requested
+    if (isAdmin === "true" || isAdmin === true) {
+      await database.setUserAdmin(newUser.id, true, req.session.user.id);
+    }
+    
+    // Fetch updated users list
+    const updatedUsers = await database.getUsers();
+    
+    return res.render("users", {
+      users: updatedUsers,
+      success: `User ${fname} ${lname} created successfully`,
+      csrfToken: req.csrfToken()
+    });
+  } catch (error) {
+    console.error(error);
+    const errorMsg = error.message || "Error creating user";
+    return res.render("users", {
+      users,
+      error: errorMsg,
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// NOTE: Signup and Login are now handled via frontend only
+// Backend provides API endpoints instead
+
+// Login route (GET) - for backend login form
+router.get("/login", csrfProtection, (req, res) => {
+  const csrfToken = req.csrfToken();
+  res.render("login", { csrfToken });
+});
+
+// Login route (POST) - backend form submission
+router.post("/login", csrfProtection, async (req, res) => {
+  const { email, password } = req.body;
+  
+  if (!email || !password) {
+    return res.status(400).render("login", { 
+      error: "Email and password are required",
+      csrfToken: req.csrfToken()
+    });
+  }
+
+  try {
+    const user = await database.getUserByEmail(email);
+    
+    if (!user) {
+      return res.status(401).render("login", { 
+        error: "Invalid email or password",
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    const passwordMatch = await database.verifyPassword(password, user.password);
+    
+    if (!passwordMatch) {
+      return res.status(401).render("login", { 
+        error: "Invalid email or password",
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Only admins can login to backend
+    if (!user.isAdmin) {
+      return res.status(403).render("login", { 
+        error: "Admin access required",
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Set session
+    req.session.userId = user.id;
+    req.session.user = {
+      id: user.id,
+      fname: user.fname,
+      lname: user.lname,
+      email: user.email,
+      portrait_img: user.portrait_img,
+      isAdmin: user.isAdmin,
+      isOwner: user.isOwner,
+    };
+
+    res.redirect("/users");
+  } catch (error) {
+    console.error(error);
+    res.status(500).render("login", { 
+      error: "An error occurred during login",
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Password reset request page (GET) - public form
+router.get("/forgot-password", csrfProtection, (req, res) => {
+  const csrfToken = req.csrfToken();
+  res.render("forgot-password", { csrfToken });
+});
+
+// Password reset request (POST) - sends email with reset link
+router.post("/forgot-password", csrfProtection, async (req, res) => {
+  const { email } = req.body;
+  
+  if (!email) {
+    return res.status(400).render("forgot-password", { 
+      error: "Email is required",
+      csrfToken: req.csrfToken()
+    });
+  }
+
+  try {
+    const resetData = await database.createPasswordResetToken(email);
+    
+    // Send email with reset link - point to frontend
+    const resetLink = `${process.env.APP_URL || 'http://localhost:5173'}/reset-password?token=${resetData.token}`;
+    
+    const mailOptions = {
+      to: email,
+      from: process.env.SENDGRID_FROM_EMAIL || 'noreply@example.com',
+      subject: 'Password Reset Request',
+      html: `
+        <h1>Password Reset Request</h1>
+        <p>You requested a password reset. Click the link below to reset your password:</p>
+        <p><a href="${resetLink}">${resetLink}</a></p>
+        <p>This link will expire in 1 hour.</p>
+        <p>If you did not request this, please ignore this email.</p>
+      `,
+    };
+
+    // Send email using SendGrid if configured
+    if (process.env.SENDGRID_API_KEY) {
+      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      await sgMail.send(mailOptions);
+    } else {
+      // Development mode: log the reset link
+      console.log('Reset Link (development mode):', resetLink);
+    }
+    
+    res.render("forgot-password", { 
+      success: "If an account exists with that email, a reset link has been sent.",
+      csrfToken: req.csrfToken()
+    });
+  } catch (error) {
+    console.error(error);
+    // Don't reveal if email exists or not for security
+    res.render("forgot-password", { 
+      success: "If an account exists with that email, a reset link has been sent.",
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Password reset page (GET) - user enters new password
+router.get("/reset-password", csrfProtection, async (req, res) => {
+  const { token } = req.query;
+  
+  if (!token) {
+    return res.status(400).render("reset-password", { 
+      error: "Invalid reset link",
+      csrfToken: req.csrfToken()
+    });
+  }
+
+  try {
+    await database.validatePasswordResetToken(token);
+    res.render("reset-password", { token, csrfToken: req.csrfToken() });
+  } catch (error) {
+    console.error(error);
+    res.status(400).render("reset-password", { 
+      error: error.message || "Invalid or expired reset link",
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Password reset confirmation (POST) - updates password
+router.post("/reset-password", csrfProtection, async (req, res) => {
+  const { token, password, confirmPassword } = req.body;
+  
+  if (!token || !password || !confirmPassword) {
+    return res.status(400).render("reset-password", { 
+      error: "All fields are required",
+      token,
+      csrfToken: req.csrfToken()
+    });
+  }
+
+  if (password !== confirmPassword) {
+    return res.status(400).render("reset-password", { 
+      error: "Passwords do not match",
+      token,
+      csrfToken: req.csrfToken()
+    });
+  }
+
+  if (password.length < 6) {
+    return res.status(400).render("reset-password", { 
+      error: "Password must be at least 6 characters",
+      token,
+      csrfToken: req.csrfToken()
+    });
+  }
+
+  try {
+    await database.resetUserPassword(token, password);
+    // Redirect to frontend instead of showing success page
+    res.redirect(`${process.env.APP_URL || 'http://localhost:5173'}?reset=success`);
+  } catch (error) {
+    console.error(error);
+    res.status(400).render("reset-password", { 
+      error: error.message || "An error occurred while resetting your password",
+      token,
+      csrfToken: req.csrfToken()
+    });
+  }
+});
+
+// Signup route (GET) - redirects to home
+router.get("/signup", (req, res) => {
+  res.redirect("/");
+});
+
+// Logout route
+router.get("/logout", (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.error("Error destroying session:", err);
+    }
+    res.redirect("/");
+  });
+});
+
+// API endpoint to get current user (for frontend)
+router.get("/api/current-user", (req, res) => {
+  if (req.session && req.session.user) {
+    res.json({ user: req.session.user });
+  } else {
+    res.json({ user: null });
+  }
+});
+
+// API endpoint to logout (for frontend)
+router.post("/api/logout", (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.error("Error destroying session:", err);
+      return res.status(500).json({ error: "Error logging out" });
+    }
+    res.json({ message: "Logged out successfully" });
+  });
 });
 
 // Create user route
@@ -80,6 +415,16 @@ router.post(
   upload.single("avatar"),
   csrfProtection,
   async (req, res) => {
+    const { fname, lname, email, password } = req.body;
+
+    // Validation
+    if (!fname || !lname || !email || !password) {
+      return res.status(400).render("signup", {
+        error: "All fields (first name, last name, email, password) are required",
+        csrfToken: req.csrfToken(),
+      });
+    }
+
     let fileName = null;
     if (req.file) {
       const ext = path.extname(req.file.originalname);
@@ -87,16 +432,17 @@ router.post(
       const fs = await import("fs/promises");
       await fs.rename(req.file.path, path.join(req.file.destination, fileName));
     }
-    const userData = {
-      ...req.body,
-      portrait_img: fileName,
-    };
+
     try {
-      await database.addUser(userData);
-      res.redirect("/users");
+      await database.addUserWithEmail(fname, lname, email, password, fileName);
+      res.redirect("/login");
     } catch (error) {
       console.error(error);
-      res.status(500).send("Internal Server Error");
+      const errorMessage = error.message || "An error occurred during signup";
+      res.status(400).render("signup", {
+        error: errorMessage,
+        csrfToken: req.csrfToken(),
+      });
     }
   }
 );
@@ -128,7 +474,152 @@ router.get("/csrf-token", csrfProtection, (req, res) => {
   res.json({ csrfToken: req.csrfToken() });
 });
 
-router.post("/api/journal-signup", async (req, res) => {
+// API endpoint to get all users (admin only)
+router.get("/api/users", requireAdmin, async (req, res) => {
+  try {
+    const users = await database.getUsers();
+    res.json({ users });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to fetch users" });
+  }
+});
+
+// API endpoint to set user admin status
+router.post("/api/users/:id/admin", requireAdmin, async (req, res) => {
+  try {
+    const { isAdmin } = req.body;
+    const userId = req.params.id;
+    const requestingUserId = req.session.user.id;
+
+    if (userId === requestingUserId) {
+      return res.status(400).json({ error: "Cannot change your own admin status" });
+    }
+
+    const updatedUser = await database.setUserAdmin(userId, isAdmin, requestingUserId);
+    res.json({ user: updatedUser });
+  } catch (error) {
+    console.error(error);
+    res.status(error.message.includes("owner") ? 400 : 500).json({ error: error.message });
+  }
+});
+
+// API endpoint for frontend login
+router.post("/api/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) {
+    return res.status(400).json({ error: "Email and password are required" });
+  }
+
+  try {
+    const user = await database.getUserByEmail(email);
+
+    if (!user) {
+      return res.status(401).json({ error: "Invalid email or password" });
+    }
+
+    const passwordMatch = await database.verifyPassword(password, user.password);
+
+    if (!passwordMatch) {
+      return res.status(401).json({ error: "Invalid email or password" });
+    }
+
+    // Set session
+    req.session.userId = user.id;
+    req.session.user = {
+      id: user.id,
+      fname: user.fname,
+      lname: user.lname,
+      email: user.email,
+      portrait_img: user.portrait_img,
+      isAdmin: user.isAdmin,
+      isOwner: user.isOwner,
+    };
+
+    res.json({ user: req.session.user });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "An error occurred during login" });
+  }
+});
+
+// API endpoint for frontend signup
+router.post("/api/signup", async (req, res) => {
+  const { fname, lname, email, password } = req.body;
+
+  if (!fname || !lname || !email || !password) {
+    return res.status(400).json({ error: "All fields are required" });
+  }
+
+  try {
+    const newUser = await database.addUserWithEmail(fname, lname, email, password, null);
+
+    // Set session
+    req.session.userId = newUser.id;
+    req.session.user = {
+      id: newUser.id,
+      fname: newUser.fname,
+      lname: newUser.lname,
+      email: newUser.email,
+      portrait_img: newUser.portrait_img,
+      isAdmin: newUser.isAdmin,
+      isOwner: newUser.isOwner,
+    };
+
+    res.json({ user: req.session.user });
+  } catch (error) {
+    console.error(error);
+    const statusCode = error.message.includes("already exists") ? 400 : 500;
+    res.status(statusCode).json({ error: error.message });
+  }
+});
+
+// API endpoint for admins to create users
+router.post("/api/users/create", requireAdmin, async (req, res) => {
+  try {
+    const { fname, lname, email, password } = req.body;
+
+    if (!fname || !lname || !email || !password) {
+      return res.status(400).json({ error: "All fields are required" });
+    }
+
+    const newUser = await database.addUserWithEmail(fname, lname, email, password, null);
+    res.json({ user: newUser });
+  } catch (error) {
+    console.error(error);
+    const statusCode = error.message.includes("already exists") ? 400 : 500;
+    res.status(statusCode).json({ error: error.message });
+  }
+});
+
+// API endpoint for admins to delete users
+router.delete("/api/users/:id", requireAdmin, async (req, res) => {
+  try {
+    const userId = req.params.id;
+    const requestingUser = req.session.user;
+
+    // Prevent deleting owner
+    const userToDelete = (await database.getUsers()).find((u) => u.id === userId);
+    if (userToDelete && userToDelete.isOwner) {
+      return res.status(400).json({ error: "Cannot delete owner" });
+    }
+
+    // Prevent self-deletion
+    if (userId === requestingUser.id) {
+      return res.status(400).json({ error: "Cannot delete yourself" });
+    }
+
+    await database.removeUser(userId);
+    res.json({ message: "User deleted successfully" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// API endpoint to get all users (admin only)
+router.get("/api/journal-signup", async (req, res) => {
   const { email } = req.body;
   if (!email) {
     return res.status(400).json({ message: "Please provide an email address." });
@@ -221,6 +712,88 @@ router.post("/api/contact", csrfProtection, async (req, res) => {
   } catch (error) {
     console.error("SendGrid error:", error);
     res.status(500).json({ message: "Error sending message. Please try again later." });
+  }
+});
+
+// API endpoint for password reset request
+router.post("/api/forgot-password", async (req, res) => {
+  const { email } = req.body;
+  
+  if (!email) {
+    return res.status(400).json({ error: "Email is required" });
+  }
+
+  try {
+    const resetData = await database.createPasswordResetToken(email);
+    
+    // Send email with reset link
+    const resetLink = `${process.env.APP_URL || 'http://localhost:5173'}/reset-password?token=${resetData.token}`;
+    
+    const mailOptions = {
+      to: email,
+      from: process.env.SENDGRID_FROM_EMAIL || 'noreply@example.com',
+      subject: 'Password Reset Request',
+      html: `
+        <h1>Password Reset Request</h1>
+        <p>You requested a password reset. Click the link below to reset your password:</p>
+        <p><a href="${resetLink}">${resetLink}</a></p>
+        <p>This link will expire in 1 hour.</p>
+        <p>If you did not request this, please ignore this email.</p>
+      `,
+    };
+
+    // Send email using SendGrid if configured
+    if (process.env.SENDGRID_API_KEY) {
+      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      await sgMail.send(mailOptions);
+    } else {
+      // Development mode: log the reset link
+      console.log('Reset Link (development mode):', resetLink);
+    }
+    
+    // Don't reveal if email exists or not for security
+    res.json({ message: "If an account exists with that email, a reset link has been sent." });
+  } catch (error) {
+    console.error(error);
+    // Don't reveal if email exists or not for security
+    res.json({ message: "If an account exists with that email, a reset link has been sent." });
+  }
+});
+
+// API endpoint for password reset validation
+router.get("/api/reset-password/:token", async (req, res) => {
+  const { token } = req.params;
+  
+  try {
+    await database.validatePasswordResetToken(token);
+    res.json({ valid: true });
+  } catch (error) {
+    res.status(400).json({ error: error.message || "Invalid or expired reset link" });
+  }
+});
+
+// API endpoint for password reset confirmation
+router.post("/api/reset-password", async (req, res) => {
+  const { token, password, confirmPassword } = req.body;
+  
+  if (!token || !password || !confirmPassword) {
+    return res.status(400).json({ error: "All fields are required" });
+  }
+
+  if (password !== confirmPassword) {
+    return res.status(400).json({ error: "Passwords do not match" });
+  }
+
+  if (password.length < 6) {
+    return res.status(400).json({ error: "Password must be at least 6 characters" });
+  }
+
+  try {
+    await database.resetUserPassword(token, password);
+    res.json({ message: "Your password has been reset successfully. You can now log in with your new password." });
+  } catch (error) {
+    console.error(error);
+    res.status(400).json({ error: error.message || "An error occurred while resetting your password" });
   }
 });
 

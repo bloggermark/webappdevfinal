@@ -1,27 +1,97 @@
-<h2>Users</h2>
-<div>
-  {{#each users}}
-    <div class="user">
-      <h2>{{this.fname}} {{this.lname}}</h2>
-      {{#if this.portrait_img}}
-        <img
-          style="max-width:200px"
-          src="{{this.portrait_img}}"
-          alt="{{this.fname}} {{this.lname}}"
-        />
-      {{/if}}
-      <form method="post" action="/users/favorite/{{this.id}}">
-        {{#if this.isFavorite}}
-          <p>Favorite: Yes</p>
-        {{else}}
-          <p>Favorite: No</p>
-        {{/if}}
-        <button type="submit">Toggle Favorite</button>
-      </form>
-      <form method="post" action="/users/delete/{{this.id}}">
-        <input type="hidden" name="_csrf" value="{{csrfToken}}" />
-        <button type="submit">Delete</button>
-      </form>
-    </div>
-  {{/each}}
+<h2>Users Management</h2>
+
+<div class="card mb-4">
+  <div class="card-header">
+    <h5>Create New User</h5>
+  </div>
+  <div class="card-body">
+    {{#if error}}
+      <div class="alert alert-danger" role="alert">
+        {{error}}
+      </div>
+    {{/if}}
+    
+    {{#if success}}
+      <div class="alert alert-success" role="alert">
+        {{success}}
+      </div>
+    {{/if}}
+    
+    <form method="POST" action="/users/create" class="row g-3">
+      <input type="hidden" name="_csrf" value="{{csrfToken}}" />
+      
+      <div class="col-md-2">
+        <label for="fname" class="form-label">First Name</label>
+        <input type="text" class="form-control" id="fname" name="fname" required />
+      </div>
+      
+      <div class="col-md-2">
+        <label for="lname" class="form-label">Last Name</label>
+        <input type="text" class="form-control" id="lname" name="lname" required />
+      </div>
+      
+      <div class="col-md-3">
+        <label for="email" class="form-label">Email</label>
+        <input type="email" class="form-control" id="email" name="email" required />
+      </div>
+      
+      <div class="col-md-2">
+        <label for="password" class="form-label">Password</label>
+        <input type="password" class="form-control" id="password" name="password" required minlength="6" />
+      </div>
+      
+      <div class="col-md-2">
+        <label for="isAdmin" class="form-label">Admin</label>
+        <select class="form-select" id="isAdmin" name="isAdmin">
+          <option value="false">No</option>
+          <option value="true">Yes</option>
+        </select>
+      </div>
+      
+      <div class="col-md-1" style="padding-top: 32px;">
+        <button type="submit" class="btn btn-primary w-100">Create</button>
+      </div>
+    </form>
+  </div>
 </div>
+
+<h3>All Users</h3>
+
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Role</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each users}}
+      <tr>
+        <td>{{this.fname}} {{this.lname}}</td>
+        <td>{{this.email}}</td>
+        <td>
+          {{#if this.isOwner}}
+            <span class="badge bg-danger">Owner</span>
+          {{else if this.isAdmin}}
+            <span class="badge bg-warning">Admin</span>
+          {{else}}
+            <span class="badge bg-secondary">User</span>
+          {{/if}}
+        </td>
+        <td>
+          {{#if this.isOwner}}
+            <span class="text-muted">Owner - Cannot modify</span>
+          {{else}}
+            <form method="post" action="/users/{{this.id}}/admin" class="d-inline">
+              <button type="submit" class="btn btn-sm {{#if this.isAdmin}}btn-danger{{else}}btn-success{{/if}}">
+                {{#if this.isAdmin}}Remove Admin{{else}}Make Admin{{/if}}
+              </button>
+            </form>
+          {{/if}}
+        </td>
+      </tr>
+    {{/each}}
+  </tbody>
+</table>
