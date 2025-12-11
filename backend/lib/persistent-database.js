@@ -17,6 +17,10 @@ const initialData = {
       role: "owner",
       isAdmin: true,
       isOwner: true,
+<<<<<<< Updated upstream
+=======
+      emailConfirmed: true,
+>>>>>>> Stashed changes
     },
     {
       fname: "Edward",
@@ -30,10 +34,18 @@ const initialData = {
       role: "admin",
       isAdmin: true,
       isOwner: false,
+<<<<<<< Updated upstream
+=======
+      emailConfirmed: true,
+>>>>>>> Stashed changes
     },
   ],
   subscriptions: [],
   resetTokens: [],
+<<<<<<< Updated upstream
+=======
+  confirmationTokens: [],
+>>>>>>> Stashed changes
 }
 
 // Initialize the database
@@ -57,6 +69,15 @@ if (!db.data.resetTokens) {
   await db.write()
 }
 
+<<<<<<< Updated upstream
+=======
+// Ensure confirmationTokens array exists
+if (!db.data.confirmationTokens) {
+  db.data.confirmationTokens = []
+  await db.write()
+}
+
+>>>>>>> Stashed changes
 async function getUsers() {
   await db.read()
   return db.data.users
@@ -152,6 +173,10 @@ async function addUserWithEmail(fname, lname, email, password, portrait_img = nu
     role: "user",
     isAdmin: false,
     isOwner: false,
+<<<<<<< Updated upstream
+=======
+    emailConfirmed: false,
+>>>>>>> Stashed changes
   }
   db.data.users.push(user)
   await db.write()
@@ -249,6 +274,75 @@ async function resetUserPassword(token, newPassword) {
   return user
 }
 
+<<<<<<< Updated upstream
+=======
+async function createEmailConfirmationToken(email) {
+  await db.read()
+  const user = db.data.users.find((u) => u.email.toLowerCase() === email.toLowerCase())
+  
+  if (!user) {
+    throw new Error("User not found")
+  }
+  
+  // Generate a random token
+  const token = nanoid(32)
+  const expiresAt = Date.now() + 24 * 3600000 // 24 hours expiration
+  
+  // Store the confirmation token
+  db.data.confirmationTokens = db.data.confirmationTokens || []
+  db.data.confirmationTokens.push({
+    token,
+    userId: user.id,
+    email: user.email,
+    expiresAt,
+    createdAt: new Date().toISOString(),
+  })
+  
+  // Remove expired tokens
+  db.data.confirmationTokens = db.data.confirmationTokens.filter((ct) => ct.expiresAt > Date.now())
+  
+  await db.write()
+  return { token, userId: user.id, email: user.email }
+}
+
+async function validateEmailConfirmationToken(token) {
+  await db.read()
+  const confirmationToken = db.data.confirmationTokens.find((ct) => ct.token === token)
+  
+  if (!confirmationToken) {
+    throw new Error("Invalid or expired confirmation token")
+  }
+  
+  if (confirmationToken.expiresAt < Date.now()) {
+    // Remove expired token
+    db.data.confirmationTokens = db.data.confirmationTokens.filter((ct) => ct.token !== token)
+    await db.write()
+    throw new Error("Confirmation token has expired")
+  }
+  
+  return confirmationToken
+}
+
+async function confirmUserEmail(token) {
+  await db.read()
+  const confirmationToken = await validateEmailConfirmationToken(token)
+  
+  const user = db.data.users.find((u) => u.id === confirmationToken.userId)
+  if (!user) {
+    throw new Error("User not found")
+  }
+  
+  // Mark email as confirmed
+  user.emailConfirmed = true
+  
+  // Remove the used token
+  db.data.confirmationTokens = db.data.confirmationTokens.filter((ct) => ct.token !== token)
+  
+  await db.write()
+  return user
+}
+
+>>>>>>> Stashed changes
 export const database = {
   getUsers,
   addUser,
@@ -266,4 +360,10 @@ export const database = {
   createPasswordResetToken,
   validatePasswordResetToken,
   resetUserPassword,
+<<<<<<< Updated upstream
+=======
+  createEmailConfirmationToken,
+  validateEmailConfirmationToken,
+  confirmUserEmail,
+>>>>>>> Stashed changes
 }

@@ -447,10 +447,40 @@ router.post(
   }
 );
 
-// Delete user route
-router.post("/users/delete/:id", async (req, res) => {
+// Delete user route - ADMIN ONLY, with authorization checks
+router.post("/users/:id/delete", requireAdmin, async (req, res) => {
   try {
-    await database.removeUser(req.params.id);
+    const userId = req.params.id;
+    const requestingUser = req.session.user;
+
+    // Get the user to delete
+    const userToDelete = await database.getUserById(userId);
+    
+    if (!userToDelete) {
+      return res.redirect("/users");
+    }
+
+    // Prevent deleting owner
+    if (userToDelete.isOwner) {
+      const users = await database.getUsers();
+      return res.render("users", {
+        users,
+        error: "Cannot delete owner",
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    // Prevent self-deletion
+    if (userId === requestingUser.id) {
+      const users = await database.getUsers();
+      return res.render("users", {
+        users,
+        error: "Cannot delete yourself",
+        csrfToken: req.csrfToken()
+      });
+    }
+
+    await database.removeUser(userId);
     res.redirect("/users");
   } catch (error) {
     console.error(error);
@@ -555,6 +585,7 @@ router.post("/api/signup", async (req, res) => {
   try {
     const newUser = await database.addUserWithEmail(fname, lname, email, password, null);
 
+<<<<<<< Updated upstream
     // Set session
     req.session.userId = newUser.id;
     req.session.user = {
@@ -568,6 +599,48 @@ router.post("/api/signup", async (req, res) => {
     };
 
     res.json({ user: req.session.user });
+=======
+    // Create confirmation token
+    const confirmationData = await database.createEmailConfirmationToken(email);
+    
+    // Send confirmation email
+    const confirmationLink = `${process.env.APP_URL || 'http://localhost:5173'}/confirm-email?token=${confirmationData.token}`;
+    
+    const mailOptions = {
+      to: email,
+      from: process.env.SENDGRID_FROM_EMAIL || 'noreply@example.com',
+      subject: 'Confirm Your Email Address',
+      html: `
+        <h1>Welcome to Our App!</h1>
+        <p>Hi ${fname},</p>
+        <p>Thank you for signing up! Please confirm your email address by clicking the link below:</p>
+        <p><a href="${confirmationLink}" style="background-color: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;">Confirm Email</a></p>
+        <p>Or copy this link: <a href="${confirmationLink}">${confirmationLink}</a></p>
+        <p>This link will expire in 24 hours.</p>
+        <p>If you did not create this account, please ignore this email.</p>
+      `,
+    };
+
+    // Send email using SendGrid if configured
+    if (process.env.SENDGRID_API_KEY) {
+      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      await sgMail.send(mailOptions);
+    } else {
+      // Development mode: log the confirmation link
+      console.log('Confirmation Link (development mode):', confirmationLink);
+    }
+    
+    res.json({ 
+      message: "Signup successful! Please check your email to confirm your account.",
+      user: {
+        id: newUser.id,
+        fname: newUser.fname,
+        lname: newUser.lname,
+        email: newUser.email,
+        emailConfirmed: newUser.emailConfirmed,
+      }
+    });
+>>>>>>> Stashed changes
   } catch (error) {
     console.error(error);
     const statusCode = error.message.includes("already exists") ? 400 : 500;
@@ -772,6 +845,55 @@ router.get("/api/reset-password/:token", async (req, res) => {
   }
 });
 
+<<<<<<< Updated upstream
+=======
+// API endpoint to validate email confirmation token
+router.get("/api/confirm-email/:token", async (req, res) => {
+  const { token } = req.params;
+  
+  try {
+    await database.validateEmailConfirmationToken(token);
+    res.json({ valid: true });
+  } catch (error) {
+    res.status(400).json({ error: error.message || "Invalid or expired confirmation link" });
+  }
+});
+
+// API endpoint for email confirmation
+router.post("/api/confirm-email", async (req, res) => {
+  const { token } = req.body;
+  
+  if (!token) {
+    return res.status(400).json({ error: "Confirmation token is required" });
+  }
+
+  try {
+    const user = await database.confirmUserEmail(token);
+    
+    // Set session
+    req.session.userId = user.id;
+    req.session.user = {
+      id: user.id,
+      fname: user.fname,
+      lname: user.lname,
+      email: user.email,
+      portrait_img: user.portrait_img,
+      isAdmin: user.isAdmin,
+      isOwner: user.isOwner,
+      emailConfirmed: user.emailConfirmed,
+    };
+
+    res.json({ 
+      message: "Email confirmed successfully! You can now log in.",
+      user: req.session.user 
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(400).json({ error: error.message || "An error occurred while confirming your email" });
+  }
+});
+
+>>>>>>> Stashed changes
 // API endpoint for password reset confirmation
 router.post("/api/reset-password", async (req, res) => {
   const { token, password, confirmPassword } = req.body;

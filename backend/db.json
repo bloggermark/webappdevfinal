@@ -27,6 +27,7 @@
       "isOwner": false
     },
     {
+<<<<<<< Updated upstream
       "id": "w1Wsa",
       "fname": "Test",
       "lname": "User",
@@ -48,6 +49,31 @@
       "email": "thomaser@masters.edu",
       "expiresAt": 1765355618389,
       "createdAt": "2025-12-10T07:33:38.389Z"
+=======
+      "id": "zKCeJ",
+      "fname": "Ethan",
+      "lname": "Thomas",
+      "email": "e.thomas0523@gmail.com",
+      "password": "$2b$10$sJnS5jShSO0Ys8Mzw0SMaOoTCcUG8IqMLu4JYzVFK4tFWh2z86ori",
+      "portrait_img": null,
+      "createdAt": "2025-12-11T00:32:06.490Z",
+      "isFavorite": false,
+      "role": "user",
+      "isAdmin": false,
+      "isOwner": false,
+      "emailConfirmed": true
+>>>>>>> Stashed changes
     }
-  ]
+  ],
+  "subscriptions": [],
+  "resetTokens": [
+    {
+      "token": "SL2JZU0M0VPmfCvIL8pmgp07ISzOzbQz",
+      "userId": "owner1",
+      "email": "thomaser@masters.edu",
+      "expiresAt": 1765355618389,
+      "createdAt": "2025-12-10T07:33:38.389Z"
+    }
+  ],
+  "confirmationTokens": []
 }
