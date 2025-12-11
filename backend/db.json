@@ -27,13 +27,13 @@
       "isOwner": false
     },
     {
-      "id": "jhunF",
+      "id": "pXjzc",
       "fname": "Ethan",
       "lname": "Thomas",
       "email": "e.thomas0523@gmail.com",
-      "password": "$2b$10$L1gFufQAJzSJH7whncshoueU/ghid7QTb6NtiSSWZM3rVL1o2/EdO",
+      "password": "$2b$10$4wKBIV0/1Ns5dOtk.1LSn.pMAnwtSZ9xf2H4JD.xM6rxzNKW5ar2O",
       "portrait_img": null,
-      "createdAt": "2025-12-11T00:45:33.100Z",
+      "createdAt": "2025-12-11T01:47:12.073Z",
       "isFavorite": false,
       "role": "user",
       "isAdmin": false,
@@ -41,7 +41,13 @@
       "emailConfirmed": true
     }
   ],
-  "subscriptions": [],
+  "subscriptions": [
+    {
+      "id": "A3riCr",
+      "email": "e.thomas0523@gmail.com",
+      "createdAt": "2025-12-11T02:05:02.380Z"
+    }
+  ],
   "resetTokens": [],
   "confirmationTokens": []
 }

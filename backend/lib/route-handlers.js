@@ -676,7 +676,7 @@ router.delete("/api/users/:id", requireAdmin, async (req, res) => {
 });
 
 // API endpoint to get all users (admin only)
-router.get("/api/journal-signup", async (req, res) => {
+router.post("/api/journal-signup", async (req, res) => {
   const { email } = req.body;
   if (!email) {
     return res.status(400).json({ message: "Please provide an email address." });
