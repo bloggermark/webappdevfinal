@@ -1,22 +1,45 @@
-<h2>Add a User</h2>
+<h2>Create Account</h2>
+
+{{#if error}}
+  <div class="alert alert-danger" role="alert">
+    {{error}}
+  </div>
+{{/if}}
+
 <form
   name="signup-form"
   class="signup-form"
   method="POST"
-  target="_self"
   action="/users/create"
   enctype="multipart/form-data"
 >
   <input type="hidden" name="_csrf" value="{{csrfToken}}" />
 
-  <div class="row">
-    <input type="text" name="fname" placeholder="First Name" required />
-    <input type="text" name="lname" placeholder="Last Name" required /></div>
-  <div class="row">
-    <label for="avatar">
-      Avatar Image
-    </label>
-    <input type="file" id="avatar" name="avatar" />
+  <div class="mb-3">
+    <label for="fname" class="form-label">First Name</label>
+    <input type="text" class="form-control" id="fname" name="fname" placeholder="First Name" required />
   </div>
-  <button type="submit">Add</button>
+
+  <div class="mb-3">
+    <label for="lname" class="form-label">Last Name</label>
+    <input type="text" class="form-control" id="lname" name="lname" placeholder="Last Name" required />
+  </div>
+
+  <div class="mb-3">
+    <label for="email" class="form-label">Email</label>
+    <input type="email" class="form-control" id="email" name="email" placeholder="Email" required />
+  </div>
+
+  <div class="mb-3">
+    <label for="password" class="form-label">Password</label>
+    <input type="password" class="form-control" id="password" name="password" placeholder="Password" required />
+  </div>
+
+  <div class="mb-3">
+    <label for="avatar" class="form-label">Avatar Image</label>
+    <input type="file" class="form-control" id="avatar" name="avatar" />
+  </div>
+
+  <button type="submit" class="btn btn-primary">Create Account</button>
+  <a href="/login" class="btn btn-secondary">Already have an account? Login</a>
 </form>

@@ -1,14 +1,53 @@
 {
-  "subscriptions": [
+  "users": [
     {
-      "id": "07hmgP",
-      "email": "e.thomas0523@gmail.com",
-      "createdAt": "2025-11-29T21:42:51.085Z"
+      "fname": "Ethan",
+      "lname": "Thomas",
+      "portrait_img": null,
+      "id": "owner1",
+      "isFavorite": false,
+      "email": "thomaser@masters.edu",
+      "password": "$2b$10$T3TmdWpzxc36E0Vua0doWOt210lK5C8LLYbFEo/I2AsDoh3HpEBh.",
+      "createdAt": "2025-01-01T00:00:00.000Z",
+      "role": "owner",
+      "isAdmin": true,
+      "isOwner": true
     },
     {
-      "id": "19wvVG",
-      "email": "thomaser@masters.edu",
-      "createdAt": "2025-11-29T22:08:57.147Z"
+      "id": "bRsHS",
+      "fname": "Josh",
+      "lname": "Most",
+      "email": "mostjr@masters.edu",
+      "password": "$2b$10$MKiFr32OWWCT2X1BilFQg.0AQpcfjsoYcfVy4U.eUcjv/3Kv05jQ2",
+      "portrait_img": null,
+      "createdAt": "2025-12-10T07:45:18.348Z",
+      "isFavorite": false,
+      "role": "admin",
+      "isAdmin": true,
+      "isOwner": false
+    },
+    {
+      "id": "pXjzc",
+      "fname": "Ethan",
+      "lname": "Thomas",
+      "email": "e.thomas0523@gmail.com",
+      "password": "$2b$10$4wKBIV0/1Ns5dOtk.1LSn.pMAnwtSZ9xf2H4JD.xM6rxzNKW5ar2O",
+      "portrait_img": null,
+      "createdAt": "2025-12-11T01:47:12.073Z",
+      "isFavorite": false,
+      "role": "user",
+      "isAdmin": false,
+      "isOwner": false,
+      "emailConfirmed": true
     }
-  ]
+  ],
+  "subscriptions": [
+    {
+      "id": "A3riCr",
+      "email": "e.thomas0523@gmail.com",
+      "createdAt": "2025-12-11T02:05:02.380Z"
+    }
+  ],
+  "resetTokens": [],
+  "confirmationTokens": []
 }

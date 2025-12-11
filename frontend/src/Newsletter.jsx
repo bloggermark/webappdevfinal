@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
+
 const Newsletter = () => {
   const [formData, setFormData] = useState({
     firstName: "",
@@ -9,11 +9,11 @@ const Newsletter = () => {
   const [message, setMessage] = useState("");
   const [csrfToken, setCsrfToken] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  console.log("apiBaseUrl", apiBaseUrl);
+
   useEffect(() => {
     const fetchCsrfToken = async () => {
       try {
-        const res = await fetch(`${apiBaseUrl}/csrf-token`, {
+        const res = await fetch("http://localhost:3000/csrf-token", {
           credentials: "include",
         });
         const data = await res.json();
@@ -38,7 +38,7 @@ const Newsletter = () => {
     setIsSubmitting(true);
     console.log(formData);
     try {
-      const response = await fetch(`${apiBaseUrl}/api/journal-signup`, {
+      const response = await fetch("http://localhost:3000/api/journal-signup", {
         method: "POST",
         credentials: "include",
         headers: {

@@ -92,3 +92,23 @@ nav li a {
 @media (max-width: 420px) {
   h2 { font-size: 1rem; }
 }
+
+/* Delete button styling */
+.delete-btn {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: white;
+  font-weight: 500;
+}
+
+.delete-btn:hover {
+  background-color: #c82333;
+  border-color: #bd2130;
+  color: white;
+}
+
+.delete-btn:focus {
+  outline: none;
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.5);
+}
+
