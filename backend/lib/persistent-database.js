@@ -17,10 +17,7 @@ const initialData = {
       role: "owner",
       isAdmin: true,
       isOwner: true,
-<<<<<<< Updated upstream
-=======
       emailConfirmed: true,
->>>>>>> Stashed changes
     },
     {
       fname: "Edward",
@@ -34,18 +31,12 @@ const initialData = {
       role: "admin",
       isAdmin: true,
       isOwner: false,
-<<<<<<< Updated upstream
-=======
       emailConfirmed: true,
->>>>>>> Stashed changes
     },
   ],
   subscriptions: [],
   resetTokens: [],
-<<<<<<< Updated upstream
-=======
   confirmationTokens: [],
->>>>>>> Stashed changes
 }
 
 // Initialize the database
@@ -69,15 +60,12 @@ if (!db.data.resetTokens) {
   await db.write()
 }
 
-<<<<<<< Updated upstream
-=======
 // Ensure confirmationTokens array exists
 if (!db.data.confirmationTokens) {
   db.data.confirmationTokens = []
   await db.write()
 }
 
->>>>>>> Stashed changes
 async function getUsers() {
   await db.read()
   return db.data.users
@@ -173,10 +161,7 @@ async function addUserWithEmail(fname, lname, email, password, portrait_img = nu
     role: "user",
     isAdmin: false,
     isOwner: false,
-<<<<<<< Updated upstream
-=======
     emailConfirmed: false,
->>>>>>> Stashed changes
   }
   db.data.users.push(user)
   await db.write()
@@ -274,8 +259,6 @@ async function resetUserPassword(token, newPassword) {
   return user
 }
 
-<<<<<<< Updated upstream
-=======
 async function createEmailConfirmationToken(email) {
   await db.read()
   const user = db.data.users.find((u) => u.email.toLowerCase() === email.toLowerCase())
@@ -342,7 +325,6 @@ async function confirmUserEmail(token) {
   return user
 }
 
->>>>>>> Stashed changes
 export const database = {
   getUsers,
   addUser,
@@ -360,10 +342,7 @@ export const database = {
   createPasswordResetToken,
   validatePasswordResetToken,
   resetUserPassword,
-<<<<<<< Updated upstream
-=======
   createEmailConfirmationToken,
   validateEmailConfirmationToken,
   confirmUserEmail,
->>>>>>> Stashed changes
 }

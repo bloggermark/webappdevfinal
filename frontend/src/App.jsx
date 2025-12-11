@@ -4,10 +4,7 @@ import Newsletter from "./Newsletter"
 import Contact from "./Contact"
 import Login from "./Login"
 import Signup from "./Signup"
-<<<<<<< Updated upstream
-=======
 import ConfirmEmail from "./ConfirmEmail"
->>>>>>> Stashed changes
 import Users from "./Users"
 import ForgotPassword from "./ForgotPassword"
 import ResetPassword from "./ResetPassword"
@@ -19,14 +16,6 @@ function App() {
   const [resetToken, setResetToken] = useState(null)
 
   useEffect(() => {
-<<<<<<< Updated upstream
-    // Check if we're on a reset password page
-    const params = new URLSearchParams(window.location.search)
-    const token = params.get("token")
-    if (token) {
-      setResetToken(token)
-      setCurrentPage("reset-password")
-=======
     // Check if we're on a reset password or confirm email page
     const params = new URLSearchParams(window.location.search)
     const token = params.get("token")
@@ -44,7 +33,6 @@ function App() {
         setResetToken(token)
         setCurrentPage("reset-password")
       }
->>>>>>> Stashed changes
     }
     
     checkAuthStatus()
@@ -71,21 +59,12 @@ function App() {
     setCurrentPage("home")
   }
 
-  const handleSignupSuccess = (userData) => {
-    console.log("Signup successful, user:", userData)
-    setUser(userData)
-    setCurrentPage("home")
-  }
-
-<<<<<<< Updated upstream
-=======
   const handleConfirmEmailSuccess = (userData) => {
     console.log("Email confirmed, user:", userData)
     setUser(userData)
     setCurrentPage("home")
   }
 
->>>>>>> Stashed changes
   const handleLogout = async () => {
     try {
       console.log("Logging out...")
@@ -190,8 +169,6 @@ function App() {
           </div>
         </div>
       )
-<<<<<<< Updated upstream
-=======
     } else if (currentPage === "confirm-email") {
       pageContent = (
         <div className="mx-auto p-4 bg-gray-50 min-h-screen">
@@ -202,7 +179,6 @@ function App() {
           </div>
         </div>
       )
->>>>>>> Stashed changes
     } else if (currentPage === "forgot-password") {
       pageContent = (
         <div className="mx-auto p-4 bg-gray-50 min-h-screen">
@@ -220,7 +196,7 @@ function App() {
           
           <div className="row justify-content-center">
             <div className="col-md-6">
-              <Signup onSignupSuccess={handleSignupSuccess} />
+              <Signup />
               
               <div className="text-center mt-3">
                 <p>Already have an account? <a href="#login" onClick={() => setCurrentPage("home")}>Login here</a></p>

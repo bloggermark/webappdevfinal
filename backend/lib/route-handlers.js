@@ -585,21 +585,6 @@ router.post("/api/signup", async (req, res) => {
   try {
     const newUser = await database.addUserWithEmail(fname, lname, email, password, null);
 
-<<<<<<< Updated upstream
-    // Set session
-    req.session.userId = newUser.id;
-    req.session.user = {
-      id: newUser.id,
-      fname: newUser.fname,
-      lname: newUser.lname,
-      email: newUser.email,
-      portrait_img: newUser.portrait_img,
-      isAdmin: newUser.isAdmin,
-      isOwner: newUser.isOwner,
-    };
-
-    res.json({ user: req.session.user });
-=======
     // Create confirmation token
     const confirmationData = await database.createEmailConfirmationToken(email);
     
@@ -640,7 +625,6 @@ router.post("/api/signup", async (req, res) => {
         emailConfirmed: newUser.emailConfirmed,
       }
     });
->>>>>>> Stashed changes
   } catch (error) {
     console.error(error);
     const statusCode = error.message.includes("already exists") ? 400 : 500;
@@ -845,8 +829,6 @@ router.get("/api/reset-password/:token", async (req, res) => {
   }
 });
 
-<<<<<<< Updated upstream
-=======
 // API endpoint to validate email confirmation token
 router.get("/api/confirm-email/:token", async (req, res) => {
   const { token } = req.params;
@@ -893,7 +875,6 @@ router.post("/api/confirm-email", async (req, res) => {
   }
 });
 
->>>>>>> Stashed changes
 // API endpoint for password reset confirmation
 router.post("/api/reset-password", async (req, res) => {
   const { token, password, confirmPassword } = req.body;
