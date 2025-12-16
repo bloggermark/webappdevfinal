@@ -1,106 +1,300 @@
-/* ==== Global Background (topo map + dark overlay) ==== */
+/* ==== Global Dark Mode Setup ==== */
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   padding: 0;
-  background: 
-    linear-gradient(rgba(10, 10, 10, 0.65), rgba(10, 10, 10, 0.65)),
-    url("./assets/background.jpg"); /* replace with your topo map */
-  background-size: cover;
-  background-position: center;
+  background: #0f1419;
+  background-image: 
+    linear-gradient(135deg, #1a1f2e 0%, #0f1419 50%, #1a1f2e 100%);
   background-attachment: fixed;
-  font-family: "Inter", system-ui, sans-serif;
-  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
+  color: #e0e0e0;
+  line-height: 1.6;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 /* Root container */
 #root {
-  max-width: 1400px;
+  min-height: 100vh;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 3rem 2rem;
+  padding: 2rem 1.5rem;
 }
 
-/* ==== Glass Card For All Forms ==== */
-.glass-card {
-  background: rgba(255, 255, 255, 0.13);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+/* ==== TYPOGRAPHY ==== */
+h1, h2, h3, h4, h5, h6 {
+  color: #ffffff;
+  font-weight: 600;
+  margin: 1.5rem 0 1rem 0;
+  letter-spacing: -0.5px;
+}
+
+h1 { font-size: 2.5rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.5rem; }
+h4 { font-size: 1.25rem; }
+
+p {
+  color: #b0b0b0;
+  margin: 0.5rem 0;
+}
+
+a {
+  color: #4db8ff;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+a:hover {
+  color: #74cbff;
+}
+
+/* ==== CARD / GLASS-MORPHISM STYLING ==== */
+.glass-card,
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
   padding: 2rem;
-  color: white;
-  box-shadow: 0 8px 25px rgba(0,0,0,0.35);
+  margin-bottom: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+}
+
+.glass-card:hover,
+.card:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* ==== FORM INPUTS & CONTROLS ==== */
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #4db8ff;
+  box-shadow: 0 0 12px rgba(77, 184, 255, 0.3);
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ==== BUTTON STYLING ==== */
+button,
+.btn,
+input[type="button"],
+input[type="submit"] {
+  background: linear-gradient(135deg, #4db8ff 0%, #2a9dd9 100%);
+  color: #000 !important;
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+}
+
+button:hover,
+.btn:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover {
+  background: linear-gradient(135deg, #74cbff 0%, #4da8d6 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(77, 184, 255, 0.4);
+}
+
+button:active,
+.btn:active,
+input[type="button"]:active,
+input[type="submit"]:active {
+  transform: translateY(0);
+}
+
+button:disabled,
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+button.btn-secondary,
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e0e0e0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+button.btn-secondary:hover,
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* ==== ALERTS & MESSAGES ==== */
+.alert {
+  padding: 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  border-left: 4px solid;
+}
+
+.alert-success {
+  background: rgba(52, 211, 153, 0.1);
+  border-left-color: #34d399;
+  color: #a7f3d0;
+}
+
+.alert-danger,
+.alert-error {
+  background: rgba(239, 68, 68, 0.1);
+  border-left-color: #ef4444;
+  color: #fca5a5;
+}
+
+.alert-info {
+  background: rgba(59, 130, 246, 0.1);
+  border-left-color: #3b82f6;
+  color: #bfdbfe;
+}
+
+.alert-warning {
+  background: rgba(251, 146, 60, 0.1);
+  border-left-color: #fb923c;
+  color: #fed7aa;
+}
+
+/* ==== NAVBAR STYLING ==== */
+.navbar {
+  background: rgba(15, 20, 25, 0.95) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1rem 2rem !important;
   margin-bottom: 2rem;
 }
 
-/* Headings */
-h1, h2, h3 {
-  color: #ffffff;
-  text-shadow: 0 0 6px rgba(0,0,0,0.4);
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #4db8ff !important;
 }
 
-/* ==== FORM STYLING ==== */
-form input,
-form textarea {
-  width: 100%;
-  padding: 12px 14px;
-  margin-bottom: 1rem;
-  border: 1px solid rgba(255,255,255,0.25);
-  background: rgba(255,255,255,0.08);
-  backdrop-filter: blur(4px);
-  color: white;
-  border-radius: 10px;
+.nav-link {
+  color: #b0b0b0 !important;
+  font-weight: 500;
+  transition: color 0.3s ease;
+  margin: 0 0.5rem;
 }
 
-form input:focus,
-form textarea:focus {
-  outline: none;
-  border: 1px solid #4db8ff;
-  box-shadow: 0 0 10px rgba(77,184,255,0.4);
+.nav-link:hover {
+  color: #4db8ff !important;
 }
 
-/* Buttons */
-button {
-  background: #4db8ff;
-  color: black !important;
-  padding: 12px 20px;
-  border: none;
-  border-radius: 10px;
-  font-weight: 600;
-  transition: 0.2s;
-}
-
-button:hover {
-  background: #74cbff;
-  transform: translateY(-2px);
-}
-
-/* ==== SIDEBY-SIDE LAYOUT FOR NEWSLETTER + CONTACT ==== */
+/* ==== FORMS WRAPPER LAYOUT ==== */
 .forms-wrapper {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 2rem;
   margin-top: 2rem;
 }
 
-/* Children stretch evenly */
-.forms-wrapper > div {
-  flex: 1;
-}
-
-/* Mobile: stack vertically */
 @media (max-width: 900px) {
   .forms-wrapper {
-    flex-direction: column;
+    grid-template-columns: 1fr;
   }
 }
 
-/* Navbar styling */
-.navbar {
-  background: rgba(0,0,0,0.85) !important;
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(255,255,255,0.15);
+/* ==== PAGE CONTENT GRID ==== */
+.page-content,
+.container {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
 }
 
-.nav-link {
-  color: white !important;
-  font-weight: 500;
+.content-section {
+  grid-column: 1 / -1;
+}
+
+/* ==== SPINNER STYLING ==== */
+.spinner-border {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+  border-right-color: #4db8ff !important;
+}
+
+/* ==== TABLE STYLING ==== */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #e0e0e0;
+}
+
+table thead {
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+table th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+table tr:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* ==== RESPONSIVE UTILITIES ==== */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
 }
