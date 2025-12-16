@@ -13,7 +13,7 @@ const Newsletter = () => {
   useEffect(() => {
     const fetchCsrfToken = async () => {
       try {
-        const res = await fetch("http://localhost:3000/csrf-token", {
+        const res = await fetch("/csrf-token", {
           credentials: "include",
         });
         const data = await res.json();
@@ -38,7 +38,7 @@ const Newsletter = () => {
     setIsSubmitting(true);
     console.log(formData);
     try {
-      const response = await fetch("http://localhost:3000/api/journal-signup", {
+      const response = await fetch("/api/journal-signup", {
         method: "POST",
         credentials: "include",
         headers: {

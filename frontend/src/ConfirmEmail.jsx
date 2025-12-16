@@ -17,7 +17,7 @@ function ConfirmEmail({ onConfirmSuccess }) {
       }
 
       try {
-        const response = await fetch("http://localhost:3000/api/confirm-email", {
+        const response = await fetch("/api/confirm-email", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",

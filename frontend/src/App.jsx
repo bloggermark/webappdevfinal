@@ -36,7 +36,7 @@ function App() {
   }, [])
 
   const checkAuthStatus = () => {
-    fetch("http://localhost:3000/api/current-user", {
+    fetch("/api/current-user", {
       credentials: "include",
     })
       .then((res) => res.json())
@@ -62,7 +62,7 @@ function App() {
 
   const handleLogout = async () => {
     try {
-      await fetch("http://localhost:3000/api/logout", {
+      await fetch("/api/logout", {
         method: "POST",
         credentials: "include",
       })
@@ -100,7 +100,7 @@ function App() {
                 <li className="nav-item">
                   <a
                     className="nav-link"
-                    href="http://localhost:3000/users"
+                    href="/users"
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ padding: 0, margin: 0, color: "white", textDecoration: "none" }}

@@ -6,7 +6,7 @@ function Auth() {
 
   useEffect(() => {
     // Fetch current user from backend
-    fetch("http://localhost:3000/api/current-user", {
+    fetch("/api/current-user", {
       credentials: "include",
     })
       .then((res) => res.json())
@@ -33,10 +33,10 @@ function Auth() {
           </p>
           <p className="text-sm text-gray-600">{user.email}</p>
           <div className="mt-3">
-            <a href="http://localhost:3000/users" className="btn btn-primary mr-2">
+            <a href="/users" className="btn btn-primary mr-2">
               View All Users
             </a>
-            <a href="http://localhost:3000/logout" className="btn btn-secondary">
+            <a href="/logout" className="btn btn-secondary">
               Logout
             </a>
           </div>
@@ -44,10 +44,10 @@ function Auth() {
       ) : (
         <div>
           <p className="text-lg mb-3">Not logged in</p>
-          <a href="http://localhost:3000/login" className="btn btn-primary mr-2">
+          <a href="/login" className="btn btn-primary mr-2">
             Login
           </a>
-          <a href="http://localhost:3000/signup" className="btn btn-secondary">
+          <a href="/signup" className="btn btn-secondary">
             Sign Up
           </a>
         </div>

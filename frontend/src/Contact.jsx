@@ -12,7 +12,7 @@ export default function Contact() {
   useEffect(() => {
     const fetchCsrfToken = async () => {
       try {
-        const res = await fetch("http://localhost:3000/csrf-token", { credentials: "include" });
+        const res = await fetch("/csrf-token", { credentials: "include" });
         const data = await res.json();
         setCsrfToken(data.csrfToken || "");
       } catch (err) {
@@ -53,7 +53,7 @@ export default function Contact() {
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("http://localhost:3000/api/contact", {
+      const res = await fetch("/api/contact", {
         method: "POST",
         credentials: "include",
         headers: {
