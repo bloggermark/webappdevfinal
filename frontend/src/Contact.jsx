@@ -80,70 +80,102 @@ export default function Contact() {
   };
 
   return (
-    <section className="max-w-xl mx-auto mt-10 p-6 bg-white rounded-lg shadow-md">
-      <h2 className="text-2xl font-bold mb-4">Contact Us</h2>
+    <section>
+      <h2 style={{ color: "#ffffff", fontSize: "1.5rem", marginBottom: "1.5rem", fontWeight: "600" }}>Contact Us</h2>
       <form onSubmit={handleSubmit} noValidate>
-        <div className="mb-4">
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+        <div style={{ marginBottom: "1rem" }}>
+          <label htmlFor="name" style={{ display: "block", color: "#e0e0e0", fontSize: "0.9rem", fontWeight: "500", marginBottom: "0.5rem" }}>
             Name
           </label>
           <input
             id="name"
             name="name"
             type="text"
+            placeholder="Your name"
             value={formData.name}
             onChange={handleChange}
             ref={errors.name ? firstInvalidRef : null}
             aria-invalid={errors.name ? "true" : "false"}
             aria-describedby={errors.name ? "name-error" : undefined}
-            className={`mt-1 p-2 w-full border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.name ? 'border-red-500' : 'border-gray-300'}`}
+            style={{
+              width: "100%",
+              padding: "0.75rem 1rem",
+              background: "rgba(255,255,255,0.08)",
+              border: errors.name ? "1px solid #ef4444" : "1px solid rgba(255,255,255,0.15)",
+              borderRadius: "8px",
+              color: "#ffffff",
+              fontSize: "1rem",
+              transition: "all 0.3s ease"
+            }}
           />
           {errors.name && (
-            <p id="name-error" className="mt-1 text-sm text-red-600" role="alert">
+            <p id="name-error" style={{ marginTop: "0.25rem", fontSize: "0.85rem", color: "#fca5a5" }} role="alert">
               {errors.name}
             </p>
           )}
         </div>
 
-        <div className="mb-4">
-          <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+        <div style={{ marginBottom: "1rem" }}>
+          <label htmlFor="email" style={{ display: "block", color: "#e0e0e0", fontSize: "0.9rem", fontWeight: "500", marginBottom: "0.5rem" }}>
             Email
           </label>
           <input
             id="email"
             name="email"
             type="email"
+            placeholder="you@example.com"
             value={formData.email}
             onChange={handleChange}
             ref={!errors.name && errors.email ? firstInvalidRef : null}
             aria-invalid={errors.email ? "true" : "false"}
             aria-describedby={errors.email ? "email-error" : undefined}
-            className={`mt-1 p-2 w-full border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+            style={{
+              width: "100%",
+              padding: "0.75rem 1rem",
+              background: "rgba(255,255,255,0.08)",
+              border: errors.email ? "1px solid #ef4444" : "1px solid rgba(255,255,255,0.15)",
+              borderRadius: "8px",
+              color: "#ffffff",
+              fontSize: "1rem",
+              transition: "all 0.3s ease"
+            }}
           />
           {errors.email && (
-            <p id="email-error" className="mt-1 text-sm text-red-600" role="alert">
+            <p id="email-error" style={{ marginTop: "0.25rem", fontSize: "0.85rem", color: "#fca5a5" }} role="alert">
               {errors.email}
             </p>
           )}
         </div>
 
-        <div className="mb-4">
-          <label htmlFor="message" className="block text-sm font-medium text-gray-700">
+        <div style={{ marginBottom: "1.5rem" }}>
+          <label htmlFor="message" style={{ display: "block", color: "#e0e0e0", fontSize: "0.9rem", fontWeight: "500", marginBottom: "0.5rem" }}>
             Message
           </label>
           <textarea
             id="message"
             name="message"
+            placeholder="Your message..."
             value={formData.message}
             onChange={handleChange}
             ref={!errors.name && !errors.email && errors.message ? firstInvalidRef : null}
             aria-invalid={errors.message ? "true" : "false"}
             aria-describedby={errors.message ? "message-error" : undefined}
-            rows={5}
-            className={`mt-1 p-2 w-full border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${errors.message ? 'border-red-500' : 'border-gray-300'}`}
+            rows={4}
+            style={{
+              width: "100%",
+              padding: "0.75rem 1rem",
+              background: "rgba(255,255,255,0.08)",
+              border: errors.message ? "1px solid #ef4444" : "1px solid rgba(255,255,255,0.15)",
+              borderRadius: "8px",
+              color: "#ffffff",
+              fontSize: "1rem",
+              fontFamily: "inherit",
+              resize: "vertical",
+              transition: "all 0.3s ease"
+            }}
           />
           {errors.message && (
-            <p id="message-error" className="mt-1 text-sm text-red-600" role="alert">
+            <p id="message-error" style={{ marginTop: "0.25rem", fontSize: "0.85rem", color: "#fca5a5" }} role="alert">
               {errors.message}
             </p>
           )}
@@ -153,16 +185,27 @@ export default function Contact() {
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className={`inline-flex items-center justify-center w-full rounded-md bg-blue-600 px-4 py-2 text-white font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 ${isSubmitting ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+          style={{
+            width: "100%",
+            background: isSubmitting ? "rgba(77,184,255,0.5)" : "linear-gradient(135deg, #4db8ff 0%, #2a9dd9 100%)",
+            color: "#000",
+            fontWeight: "600",
+            padding: "0.75rem 1rem",
+            border: "none",
+            borderRadius: "8px",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            fontSize: "1rem",
+            transition: "all 0.3s ease"
+          }}
         >
-          {isSubmitting ? 'Sending...' : 'Send Message'}
+          {isSubmitting ? "Sending..." : "Send Message"}
         </button>
       </form>
 
       <div aria-live="polite" aria-atomic="true" className="sr-only" ref={liveRef}></div>
 
       {statusMessage && (
-        <div className="mt-4 p-3 rounded-md bg-green-50 border border-green-200 text-green-800" role="status">
+        <div style={{ marginTop: "1rem", padding: "0.75rem", borderRadius: "8px", background: "rgba(52, 211, 153, 0.1)", border: "1px solid #34d399", color: "#a7f3d0", fontSize: "0.9rem" }} role="status">
           {statusMessage}
         </div>
       )}

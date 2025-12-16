@@ -73,59 +73,101 @@ const Newsletter = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto mt-10 p-6 bg-white rounded-lg shadow-md">
-      <h1 className="text-2xl font-bold mb-6 text-center">Newsletter Signup</h1>
+    <div>
+      <h2 style={{ color: "#ffffff", fontSize: "1.5rem", marginBottom: "1.5rem", fontWeight: "600" }}>Newsletter Signup</h2>
       <form onSubmit={handleSubmit}>
-        <div className="mb-4">
-          <label className="block text-gray-700 font-bold mb-2">
-            First Name:
-            <input
-              type="text"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              required
-              className="mt-1 p-2 w-full border rounded-md"
-            />
+        <div style={{ marginBottom: "1rem" }}>
+          <label style={{ display: "block", color: "#e0e0e0", fontWeight: "500", marginBottom: "0.5rem" }}>
+            First Name
           </label>
+          <input
+            type="text"
+            name="firstName"
+            value={formData.firstName}
+            onChange={handleChange}
+            required
+            placeholder="John"
+            style={{
+              width: "100%",
+              padding: "0.75rem 1rem",
+              background: "rgba(255,255,255,0.08)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              borderRadius: "8px",
+              color: "#ffffff",
+              fontSize: "1rem",
+              transition: "all 0.3s ease"
+            }}
+          />
         </div>
-        <div className="mb-4">
-          <label className="block text-gray-700 font-bold mb-2">
-            Last Name:
-            <input
-              type="text"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              required
-              className="mt-1 p-2 w-full border rounded-md"
-            />
+        <div style={{ marginBottom: "1rem" }}>
+          <label style={{ display: "block", color: "#e0e0e0", fontWeight: "500", marginBottom: "0.5rem" }}>
+            Last Name
           </label>
+          <input
+            type="text"
+            name="lastName"
+            value={formData.lastName}
+            onChange={handleChange}
+            required
+            placeholder="Doe"
+            style={{
+              width: "100%",
+              padding: "0.75rem 1rem",
+              background: "rgba(255,255,255,0.08)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              borderRadius: "8px",
+              color: "#ffffff",
+              fontSize: "1rem",
+              transition: "all 0.3s ease"
+            }}
+          />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-gray-700 font-bold mb-2">
-            Email:
-            <input
-              type="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              className="mt-1 p-2 w-full border rounded-md"
-            />
+        <div style={{ marginBottom: "1.5rem" }}>
+          <label style={{ display: "block", color: "#e0e0e0", fontWeight: "500", marginBottom: "0.5rem" }}>
+            Email
           </label>
+          <input
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            placeholder="you@example.com"
+            style={{
+              width: "100%",
+              padding: "0.75rem 1rem",
+              background: "rgba(255,255,255,0.08)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              borderRadius: "8px",
+              color: "#ffffff",
+              fontSize: "1rem",
+              transition: "all 0.3s ease"
+            }}
+          />
         </div>
         <button
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className={`w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-md hover:bg-blue-600 ${isSubmitting ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
+          style={{
+            width: "100%",
+            background: isSubmitting ? "rgba(77,184,255,0.5)" : "linear-gradient(135deg, #4db8ff 0%, #2a9dd9 100%)",
+            color: "#000",
+            fontWeight: "600",
+            padding: "0.75rem 1rem",
+            border: "none",
+            borderRadius: "8px",
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+            transition: "all 0.3s ease"
+          }}
         >
-          {isSubmitting ? 'Signing up...' : 'Sign Up'}
+          {isSubmitting ? "Signing up..." : "Sign Up"}
         </button>
       </form>
-      {message && <p className="mt-4 text-center text-green-500">{message}</p>}
+      {message && (
+        <p style={{ marginTop: "1rem", textAlign: "center", color: "#a7f3d0", fontSize: "0.9rem" }}>{message}</p>
+      )}
     </div>
   );
 };
