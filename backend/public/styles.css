@@ -1,3 +1,6 @@
+/* ------------------------------
+   GLOBAL RESET + BASE
+------------------------------ */
 *,
 *::before,
 *::after {
@@ -5,110 +8,180 @@
 }
 
 body {
-  font-family: sans-serif;
-  background-color: #f4f4f4;
   margin: 0;
-  padding: 8px;
+  padding: 20px;
+  font-family: "Inter", sans-serif;
+  color: white;
+
+  background:
+    linear-gradient(rgba(10, 10, 10, 0.65), rgba(10, 10, 10, 0.65)),
+    url("/background.jpg");
+  background-size: cover;
+  background-attachment: fixed;
 }
 
+/* Center page content */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ------------------------------
+   NAVBAR (match frontend)
+------------------------------ */
+.navbar {
+  background: rgba(0, 0, 0, 0.75) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.navbar-brand,
+.nav-link {
+  font-weight: 500 !important;
+}
+
+/* ------------------------------
+   HEADER
+------------------------------ */
 .app-header {
-  background-color: #fff;
   text-align: center;
-  border-radius: 4px;
-  padding: 4px;
-  margin-bottom: 8px;
+  padding: 1.2rem;
+  margin-bottom: 1.5rem;
+  color: white;
+  text-shadow: 0 0 8px rgba(0,0,0,0.3);
 }
 
-.user,
-.signup-form {
-  background-color: #fff;
-  border-radius: 4px;
-  padding: 8px;
-  margin-bottom: 8px;
+/* ------------------------------
+   GLASS CARD STYLE (match React)
+------------------------------ */
+.glass-card,
+.card {
+  background: rgba(255, 255, 255, 0.13) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  padding: 20px !important;
+  margin-bottom: 20px;
+  color: white;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.35);
 }
 
-h2 {
-  text-transform: uppercase;
+.card-header {
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+/* ------------------------------
+   FORMS (inputs, selects)
+------------------------------ */
+.form-control,
+.form-select {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: white !important;
+  border: 1px solid rgba(255,255,255,0.25) !important;
+  border-radius: 10px !important;
+  backdrop-filter: blur(6px);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #4db8ff !important;
+  box-shadow: 0 0 10px rgba(77, 184, 255, 0.4) !important;
+  outline: none !important;
+}
+
+/* ------------------------------
+   BUTTONS
+------------------------------ */
+.btn-primary {
+  background: #4db8ff !important;
+  border-color: #4db8ff !important;
+  color: black !important;
+  font-weight: 600;
+  transition: 0.2s;
+  border-radius: 10px !important;
+}
+
+.btn-primary:hover {
+  background: #74cbff !important;
+}
+
+.btn-success {
+  background: #31d27c !important;
+  border-color: #31d27c !important;
   font-weight: 600;
 }
 
-nav ul {
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-}
-/* Use flexbox for navigation to make it responsive */
-nav {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-}
-nav li {
-  float: none;
-  display: inline-block;
-  padding: 8px;
-}
-nav li a {
-  text-decoration: none;
+.btn-success:hover {
+  background: #4fec96 !important;
 }
 
-.row {
-  padding: 10px 0 10px 0;
+.btn-danger {
+  background: #ff4c4c !important;
+  border-color: #ff4c4c !important;
+  font-weight: 600 !important;
 }
 
-/* Container to center content and limit width on large screens */
-.container {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 0 12px;
+.btn-danger:hover {
+  background: #ff6b6b !important;
 }
 
-/* Responsive tweaks */
-@media (max-width: 768px) {
-  body {
-    padding: 6px;
-  }
-  .app-header {
-    padding: 8px;
-    text-align: center;
-  }
-  nav {
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-  nav li {
-    display: block;
-    width: 100%;
-    text-align: center;
-    padding: 6px 0;
-  }
-  .user,
-  .signup-form {
-    padding: 10px;
-  }
-}
-
-@media (max-width: 420px) {
-  h2 { font-size: 1rem; }
-}
-
-/* Delete button styling */
+/* Delete button from backend */
 .delete-btn {
-  background-color: #dc3545;
-  border-color: #dc3545;
-  color: white;
-  font-weight: 500;
+  background-color: #ff4c4c !important;
 }
 
 .delete-btn:hover {
-  background-color: #c82333;
-  border-color: #bd2130;
+  background-color: #ff6b6b !important;
+}
+
+/* ------------------------------
+   TABLE STYLE (match frontend aesthetic)
+------------------------------ */
+.table {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  overflow: hidden;
   color: white;
 }
 
-.delete-btn:focus {
-  outline: none;
-  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.5);
+.table thead {
+  background: rgba(255, 255, 255, 0.1);
 }
 
+.table tbody tr {
+  background: rgba(255, 255, 255, 0.05);
+  transition: background 0.2s;
+}
+
+.table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.badge {
+  padding: 0.45rem 0.6rem !important;
+  font-size: 0.75rem;
+  border-radius: 8px !important;
+}
+
+/* ------------------------------
+   RESPONSIVE
+------------------------------ */
+@media (max-width: 768px) {
+  body {
+    padding: 12px;
+  }
+
+  .card,
+  .glass-card {
+    padding: 16px !important;
+  }
+
+  table {
+    font-size: 0.85rem;
+  }
+
+  .navbar-nav {
+    text-align: center;
+  }
+}

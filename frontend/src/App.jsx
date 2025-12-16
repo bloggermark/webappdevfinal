@@ -16,25 +16,22 @@ function App() {
   const [resetToken, setResetToken] = useState(null)
 
   useEffect(() => {
-    // Check if we're on a reset password or confirm email page
     const params = new URLSearchParams(window.location.search)
     const token = params.get("token")
     const fullUrl = window.location.href
-    
+
     if (token) {
-      // Check which page we're trying to access by looking at the full URL
       if (fullUrl.includes("confirm-email")) {
         setCurrentPage("confirm-email")
       } else if (fullUrl.includes("reset-password")) {
         setResetToken(token)
         setCurrentPage("reset-password")
       } else {
-        // Default to reset-password if token exists but page is unclear
         setResetToken(token)
         setCurrentPage("reset-password")
       }
     }
-    
+
     checkAuthStatus()
   }, [])
 
@@ -54,27 +51,23 @@ function App() {
   }
 
   const handleLoginSuccess = (userData) => {
-    console.log("Login successful, user:", userData)
     setUser(userData)
     setCurrentPage("home")
   }
 
   const handleConfirmEmailSuccess = (userData) => {
-    console.log("Email confirmed, user:", userData)
     setUser(userData)
     setCurrentPage("home")
   }
 
   const handleLogout = async () => {
     try {
-      console.log("Logging out...")
       await fetch("http://localhost:3000/api/logout", {
         method: "POST",
         credentials: "include",
       })
       setUser(null)
       setCurrentPage("home")
-      console.log("Logout successful")
     } catch (err) {
       console.error("Logout error:", err)
     }
@@ -90,7 +83,7 @@ function App() {
     )
   }
 
-  // Render navbar
+  // NAVBAR
   const navbar = (
     <nav className="navbar navbar-dark bg-dark" style={{ padding: "1rem" }}>
       <div className="container-fluid" style={{ display: "flex", justifyContent: "flex-end" }}>
@@ -102,10 +95,11 @@ function App() {
                   Welcome, <strong>{user.fname}</strong>
                 </span>
               </li>
+
               {user.isAdmin && (
                 <li className="nav-item">
-                  <a 
-                    className="nav-link" 
+                  <a
+                    className="nav-link"
                     href="http://localhost:3000/users"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -115,11 +109,15 @@ function App() {
                   </a>
                 </li>
               )}
+
               <li className="nav-item">
-                <a 
-                  className="nav-link" 
-                  href="#logout" 
-                  onClick={(e) => { e.preventDefault(); handleLogout(); }}
+                <a
+                  className="nav-link"
+                  href="#logout"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    handleLogout()
+                  }}
                   style={{ padding: 0, margin: 0, color: "white", cursor: "pointer", textDecoration: "none" }}
                 >
                   Logout
@@ -138,6 +136,7 @@ function App() {
                   Login
                 </a>
               </li>
+
               <li className="nav-item">
                 <a
                   className="nav-link"
@@ -155,112 +154,157 @@ function App() {
     </nav>
   )
 
-  // Render current page
+  // PAGE CONTENT
   let pageContent
+
   if (!user) {
-    // Show login and signup options on home when not logged in
+    // RESET PASSWORD
     if (currentPage === "reset-password") {
       pageContent = (
-        <div className="mx-auto p-4 bg-gray-50 min-h-screen">
+        <div className="mx-auto p-4 min-h-screen">
           <div className="row justify-content-center">
-            <div className="col-md-6">
+            <div className="col-md-6 glass-card">
               <ResetPassword token={resetToken} onResetSuccess={() => setCurrentPage("home")} />
             </div>
           </div>
         </div>
       )
-    } else if (currentPage === "confirm-email") {
+    }
+
+    // CONFIRM EMAIL
+    else if (currentPage === "confirm-email") {
       pageContent = (
-        <div className="mx-auto p-4 bg-gray-50 min-h-screen">
+        <div className="mx-auto p-4 min-h-screen">
           <div className="row justify-content-center">
-            <div className="col-md-6">
+            <div className="col-md-6 glass-card">
               <ConfirmEmail onConfirmSuccess={handleConfirmEmailSuccess} />
             </div>
           </div>
         </div>
       )
-    } else if (currentPage === "forgot-password") {
+    }
+
+    // FORGOT PASSWORD
+    else if (currentPage === "forgot-password") {
       pageContent = (
-        <div className="mx-auto p-4 bg-gray-50 min-h-screen">
+        <div className="mx-auto p-4 min-h-screen">
           <div className="row justify-content-center">
-            <div className="col-md-6">
+            <div className="col-md-6 glass-card">
               <ForgotPassword onBackClick={() => setCurrentPage("home")} />
             </div>
           </div>
         </div>
       )
-    } else if (currentPage === "signup") {
+    }
+
+    // SIGNUP PAGE
+    else if (currentPage === "signup") {
       pageContent = (
-        <div className="mx-auto p-4 bg-gray-50 min-h-screen">
-          <h1 className="text-4xl font-bold text-blue-500 mb-4">Create an Account</h1>
-          
+        <div className="mx-auto p-4 min-h-screen">
+          <h1 className="text-4xl font-bold text-white mb-4">Create an Account</h1>
+
           <div className="row justify-content-center">
-            <div className="col-md-6">
+            <div className="col-md-6 glass-card">
               <Signup />
-              
+
               <div className="text-center mt-3">
-                <p>Already have an account? <a href="#login" onClick={() => setCurrentPage("home")}>Login here</a></p>
-              </div>
-            </div>
-          </div>
-          
-          <hr className="my-6" />
-          <Newsletter />
-          <Contact />
-        </div>
-      )
-    } else {
-      pageContent = (
-        <div className="mx-auto p-4 bg-gray-50 min-h-screen">
-          <h1 className="text-4xl font-bold text-blue-500 mb-4">Welcome</h1>
-          
-          <div className="row justify-content-center">
-            <div className="col-md-6">
-              <Login 
-                onLoginSuccess={handleLoginSuccess}
-                onForgotPasswordClick={() => setCurrentPage("forgot-password")}
-              />
-              
-              <div className="text-center mt-3">
-                <p>Don't have an account? <a href="#signup" onClick={() => setCurrentPage("signup")}>Sign up here</a></p>
+                <p>
+                  Already have an account?{" "}
+                  <a href="#login" onClick={() => setCurrentPage("home")}>
+                    Login here
+                  </a>
+                </p>
               </div>
             </div>
           </div>
 
-          <hr className="my-6" />
-          <Newsletter />
-          <Contact />
+          {/* SIDE-BY-SIDE NEWSLETTER + CONTACT */}
+          <div className="forms-wrapper">
+            <div className="glass-card">
+              <Newsletter />
+            </div>
+            <div className="glass-card">
+              <Contact />
+            </div>
+          </div>
         </div>
       )
     }
-  } else if (currentPage === "users" && user?.isAdmin) {
-    pageContent = <Users user={user} />
-  } else {
-    // User is logged in - show welcome page
-    pageContent = (
-      <div className="mx-auto p-4 bg-gray-50 min-h-screen">
-        <div className="row justify-content-center mb-6">
-          <div className="col-md-8">
-            <div className="bg-white p-6 rounded-lg shadow">
-              <h1 className="text-4xl font-bold text-blue-500 mb-4">Welcome!</h1>
-              <p className="text-xl text-gray-700 mb-4">
-                You have logged in successfully as <strong>{user.email}</strong>.
-              </p>
-              {user.isAdmin && (
-                <p className="text-lg text-green-600 mb-4">
-                  <strong>✓ You have admin privileges</strong>
+
+    // HOME (not logged in)
+    else {
+      pageContent = (
+        <div className="mx-auto p-4 min-h-screen">
+          <h1 className="text-4xl font-bold text-white mb-4">Welcome</h1>
+
+          <div className="row justify-content-center">
+            <div className="col-md-6 glass-card">
+              <Login
+                onLoginSuccess={handleLoginSuccess}
+                onForgotPasswordClick={() => setCurrentPage("forgot-password")}
+              />
+
+              <div className="text-center mt-3">
+                <p>
+                  Don't have an account?{" "}
+                  <a href="#signup" onClick={() => setCurrentPage("signup")}>
+                    Sign up here
+                  </a>
                 </p>
-              )}
-              <p className="text-gray-600">
-                Use the navigation above to manage your account or access other features.
-              </p>
+              </div>
+            </div>
+          </div>
+
+          {/* SIDE-BY-SIDE NEWSLETTER + CONTACT */}
+          <div className="forms-wrapper">
+            <div className="glass-card">
+              <Newsletter />
+            </div>
+            <div className="glass-card">
+              <Contact />
             </div>
           </div>
         </div>
+      )
+    }
+  }
 
-        <hr className="my-6" />
-        <Newsletter />
-        <Contact />
+  // LOGGED IN PAGE
+  else if (currentPage === "users" && user?.isAdmin) {
+    pageContent = <Users user={user} />
+  }
+
+  else {
+    pageContent = (
+      <div className="mx-auto p-4 min-h-screen">
+        <div className="row justify-content-center mb-6">
+          <div className="col-md-8 glass-card">
+            <h1 className="text-4xl font-bold text-white mb-4">Welcome!</h1>
+            <p className="text-xl mb-4">
+              You are logged in as <strong>{user.email}</strong>.
+            </p>
+
+            {user.isAdmin && (
+              <p className="text-lg text-green-300 mb-4">
+                <strong>✓ Admin privileges enabled</strong>
+              </p>
+            )}
+
+            <p>
+              Use the navigation above to manage your account or access other features.
+            </p>
+          </div>
+        </div>
+
+        {/* SIDE-BY-SIDE NEWSLETTER + CONTACT */}
+        <div className="forms-wrapper">
+          <div className="glass-card">
+            <Newsletter />
+          </div>
+          <div className="glass-card">
+            <Contact />
+          </div>
+        </div>
       </div>
     )
   }
