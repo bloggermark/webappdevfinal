@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  app:
+    image: ${IMAGE_PREFIX}:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      # Base URL used in password reset links
+      - APP_URL=${APP_URL:-http://localhost:3000}
+    restart: unless-stopped
+
+networks:
+  default:
+    name: webappdevfinal

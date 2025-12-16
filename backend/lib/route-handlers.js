@@ -398,6 +398,22 @@ router.get("/api/current-user", (req, res) => {
   }
 });
 
+// Serve frontend SPA built into public/app
+import fs from "fs";
+const frontendIndexPath = path.join(process.cwd(), "public", "app", "index.html");
+
+router.get(["/app", "/app/*"], (req, res) => {
+  try {
+    if (fs.existsSync(frontendIndexPath)) {
+      return res.sendFile(frontendIndexPath);
+    }
+    return res.status(404).send("Frontend not found");
+  } catch (err) {
+    console.error(err);
+    return res.status(500).send("Error serving frontend");
+  }
+});
+
 // API endpoint to logout (for frontend)
 router.post("/api/logout", (req, res) => {
   req.session.destroy((err) => {
