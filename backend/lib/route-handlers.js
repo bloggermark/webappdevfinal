@@ -402,7 +402,8 @@ router.get("/api/current-user", (req, res) => {
 import fs from "fs";
 const frontendIndexPath = path.join(process.cwd(), "public", "app", "index.html");
 
-router.get(["/app", "/app/:path(*)"], (req, res) => {
+// Use regex to match /app and all nested routes for SPA routing
+router.get(/^\/app(?:\/.*)?$/, (req, res) => {
   try {
     if (fs.existsSync(frontendIndexPath)) {
       return res.sendFile(frontendIndexPath);
