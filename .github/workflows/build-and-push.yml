@@ -2,7 +2,7 @@ name: Build and Push Single Image
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, docker ]
   workflow_dispatch:
 
 permissions:
