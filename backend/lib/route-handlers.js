@@ -363,7 +363,7 @@ router.post("/reset-password", csrfProtection, async (req, res) => {
   try {
     await database.resetUserPassword(token, password);
     // Redirect to frontend instead of showing success page
-    res.redirect(`${process.env.APP_URL || 'https://webappdevfinal.napkinberner.com'}?reset=success`);
+    res.redirect(`${process.env.APP_URL || 'https://webappdevfinal.napkinberner.com'}/app?reset=success`);
   } catch (error) {
     console.error(error);
     res.status(400).render("reset-password", { 
