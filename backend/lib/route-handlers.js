@@ -271,7 +271,7 @@ router.post("/forgot-password", csrfProtection, async (req, res) => {
     const resetData = await database.createPasswordResetToken(email);
     
     // Send email with reset link - point to frontend
-    const resetLink = `${process.env.APP_URL || 'http://localhost:5173'}/reset-password?token=${resetData.token}`;
+    const resetLink = `${process.env.APP_URL || 'https://webappdevfinal.napkinberner.com'}/reset-password?token=${resetData.token}`;
     
     const mailOptions = {
       to: email,
@@ -363,7 +363,7 @@ router.post("/reset-password", csrfProtection, async (req, res) => {
   try {
     await database.resetUserPassword(token, password);
     // Redirect to frontend instead of showing success page
-    res.redirect(`${process.env.APP_URL || 'http://localhost:5173'}?reset=success`);
+    res.redirect(`${process.env.APP_URL || 'https://webappdevfinal.napkinberner.com'}?reset=success`);
   } catch (error) {
     console.error(error);
     res.status(400).render("reset-password", { 
@@ -606,7 +606,7 @@ router.post("/api/signup", async (req, res) => {
     const confirmationData = await database.createEmailConfirmationToken(email);
     
     // Send confirmation email
-    const confirmationLink = `${process.env.APP_URL || 'http://localhost:5173'}/confirm-email?token=${confirmationData.token}`;
+    const confirmationLink = `${process.env.APP_URL || 'https://webappdevfinal.napkinberner.com'}/confirm-email?token=${confirmationData.token}`;
     
     const mailOptions = {
       to: email,
@@ -801,7 +801,7 @@ router.post("/api/forgot-password", async (req, res) => {
     const resetData = await database.createPasswordResetToken(email);
     
     // Send email with reset link
-    const resetLink = `${process.env.APP_URL || 'http://localhost:5173'}/reset-password?token=${resetData.token}`;
+    const resetLink = `${process.env.APP_URL || 'https://webappdevfinal.napkinberner.com'}/reset-password?token=${resetData.token}`;
     
     const mailOptions = {
       to: email,
