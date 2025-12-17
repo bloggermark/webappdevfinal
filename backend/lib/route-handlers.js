@@ -415,6 +415,32 @@ router.get(/^\/app(?:\/.*)?$/, (req, res) => {
   }
 });
 
+// Serve frontend SPA for /confirm-email route
+router.get(/^\/confirm-email(?:\?.*)?$/, (req, res) => {
+  try {
+    if (fs.existsSync(frontendIndexPath)) {
+      return res.sendFile(frontendIndexPath);
+    }
+    return res.status(404).send("Frontend not found");
+  } catch (err) {
+    console.error(err);
+    return res.status(500).send("Error serving frontend");
+  }
+});
+
+// Serve frontend SPA for /reset-password route
+router.get(/^\/reset-password(?:\?.*)?$/, (req, res) => {
+  try {
+    if (fs.existsSync(frontendIndexPath)) {
+      return res.sendFile(frontendIndexPath);
+    }
+    return res.status(404).send("Frontend not found");
+  } catch (err) {
+    console.error(err);
+    return res.status(500).send("Error serving frontend");
+  }
+});
+
 // API endpoint to logout (for frontend)
 router.post("/api/logout", (req, res) => {
   req.session.destroy((err) => {
