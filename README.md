@@ -7,6 +7,8 @@ This website provides simple, SendGrid-powered contact features:
 
 All submissions are processed and emailed using **SendGrid**.
 
+Can be run via docker image or using npm nodejs
+
 ## Docker & GHCR (Single Image)
 
 - Local build and run (single container serving API and SPA):
@@ -15,10 +17,6 @@ All submissions are processed and emailed using **SendGrid**.
 docker build -t webappdevfinal:local .
 docker run --rm -p 3000:3000 --name webapp webappdevfinal:local
 ```
-
-- GitHub Actions auto-build to GHCR:
-	- Push to `main`/`master` and the workflow builds/pushes:
-		- `ghcr.io/<owner>/<repo>:latest`
 
 - Run prebuilt image with Docker Compose:
 	1. Copy `.env.example` to `.env` and set `IMAGE_PREFIX`:
