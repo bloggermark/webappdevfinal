@@ -20,7 +20,7 @@ COPY --from=frontend-build /app/frontend/dist /app/backend/public/app
 
 ENV NODE_ENV=production
 ENV PORT=3000
-ENV APP_URL=http://localhost:3000
+ENV APP_URL=https://webappdevfinal.napkinberner.com
 EXPOSE 3000
 
 CMD ["node", "lib/server.js"]
