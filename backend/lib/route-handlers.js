@@ -605,7 +605,7 @@ router.post("/api/signup", async (req, res) => {
     // Create confirmation token
     const confirmationData = await database.createEmailConfirmationToken(email);
     
-    // Send confirmation email
+    // Send confirmation email Test
     const confirmationLink = `${process.env.APP_URL || 'https://webappdevfinal.napkinberner.com'}/confirm-email?token=${confirmationData.token}`;
     
     const mailOptions = {
