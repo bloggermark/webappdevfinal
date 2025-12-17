@@ -18,7 +18,7 @@ function Users({ user }) {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch("http://localhost:3000/api/users", {
+      const response = await fetch("/api/users", {
         credentials: "include",
       })
 
@@ -40,7 +40,7 @@ function Users({ user }) {
 
   const toggleAdmin = async (userId, currentAdmin) => {
     try {
-      const response = await fetch(`http://localhost:3000/api/users/${userId}/admin`, {
+      const response = await fetch(`/api/users/${userId}/admin`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -66,7 +66,7 @@ function Users({ user }) {
     }
 
     try {
-      const response = await fetch(`http://localhost:3000/api/users/${userId}`, {
+      const response = await fetch(`/api/users/${userId}`, {
         method: "DELETE",
         credentials: "include",
       })
@@ -89,7 +89,7 @@ function Users({ user }) {
     setCreatingUser(true)
 
     try {
-      const response = await fetch("http://localhost:3000/api/users/create", {
+      const response = await fetch("/api/users/create", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -19,7 +19,7 @@ function ResetPassword({ token, onResetSuccess }) {
 
   const validateToken = async () => {
     try {
-      const response = await fetch(`http://localhost:3000/api/reset-password/${token}`)
+      const response = await fetch(`/api/reset-password/${token}`)
       if (!response.ok) {
         const data = await response.json()
         setError(data.error || "Invalid or expired reset link")
@@ -50,7 +50,7 @@ function ResetPassword({ token, onResetSuccess }) {
     setLoading(true)
 
     try {
-      const response = await fetch("http://localhost:3000/api/reset-password", {
+      const response = await fetch("/api/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log*
+.npmrc
+.env
+.env.*
+.DS_Store
+.git
+.gitignore
+*.log
+**/*.log
+uploads/*
+public/*.map
