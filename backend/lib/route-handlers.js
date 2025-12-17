@@ -542,8 +542,8 @@ router.post("/users/favorite/:id", async (req, res) => {
   }
 });
 
-// Route for CSRF token (when needed)
-router.get("/csrf-token", csrfProtection, (req, res) => {
+// Route for CSRF token (when needed) - NOT protected since we need it to get a token
+router.get("/csrf-token", (req, res) => {
   res.json({ csrfToken: req.csrfToken() });
 });
 
